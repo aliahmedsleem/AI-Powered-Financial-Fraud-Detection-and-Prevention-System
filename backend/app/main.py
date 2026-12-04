@@ -1,0 +1,48 @@
+"""HTTP API for the financial fraud research prototype."""
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.risk import analyze
+from app.schemas import AnalysisResult, TransactionInput
+
+app = FastAPI(
+    title="AI-Powered Financial Fraud Detection",
+    version="0.1.0",
+    description="Research prototype. Risk estimates are illustrative rules, not trained ML predictions.",
+)
+
+# Development origins only. Production must explicitly restrict origins.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
+)
+
+
+@app.get("/api/v1/health")
+def health() -> dict[str, str]:
+    return {"status": "ok", "phase": "foundation", "inference": "illustrative_rules_only"}
+
+
+@app.post("/api/v1/transactions/analyze", response_model=AnalysisResult)
+def analyze_transaction(transaction: TransactionInput) -> AnalysisResult:
+    return analyze(transaction)
+
+
+@app.get("/api/v1/transactions/demo")
+def demo_transactions() -> dict[str, object]:
+    samples = [
+        {"amount": 82.50, "transaction_type": "PAYMENT", "hour_of_day": 14, "previous_transactions_24h": 2, "account_age_days": 420, "international": False},
+        {"amount": 5700, "transaction_type": "TRANSFER", "hour_of_day": 2, "previous_transactions_24h": 12, "account_age_days": 30, "international": False},
+        {"amount": 18000, "transaction_type": "CASH_OUT", "hour_of_day": 3, "previous_transactions_24h": 27, "account_age_days": 2, "international": True},
+        {"amount": 240, "transaction_type": "PAYMENT", "hour_of_day": 9, "previous_transactions_24h": 1, "account_age_days": 210, "international": False},
+    ]
+    return {
+        "source": "hardcoded_synthetic_examples",
+        "model_trained": False,
+        "items": [
+            {"transaction": data, "analysis": analyze(TransactionInput(**data)).model_dump(mode="json")}
+            for data in samples
+        ],
+    }
