@@ -80,3 +80,6 @@ export async function getModels():Promise<ModelEntry[]> {const r=await fetch('/a
 
 export interface MLResult {dataset:string;model:string;score:number;threshold:number;suspected_fraud:boolean;model_trained:boolean;score_kind:string}
 export async function predictML(dataset:string,features:Record<string,number>):Promise<MLResult>{const r=await fetch('/api/v1/inference/predict',{method:'POST',headers:{'Content-Type':'application/json',...authHeaders()},body:JSON.stringify({dataset,features})});if(!r.ok)throw new Error(r.status===503?'Trained local model unavailable':r.status===422?'Invalid feature values':'Inference request failed');return r.json();}
+
+export interface ExplainedResult extends MLResult {explanation:{method:string;output:string;baseline:number;raw_score:number;reconstructed_score:number;features:{name:string;value:number;contribution:number}[]}}
+export async function explainML(dataset:string,features:Record<string,number>):Promise<ExplainedResult>{const r=await fetch('/api/v1/inference/explain',{method:'POST',headers:{'Content-Type':'application/json',...authHeaders()},body:JSON.stringify({dataset,features})});if(!r.ok)throw new Error(r.status===503?'Local model or SHAP unavailable':r.status===422?'Invalid explanation input':'Explanation request failed');return r.json();}
