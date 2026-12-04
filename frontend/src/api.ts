@@ -51,3 +51,10 @@ export async function reviewTransaction(id: number, status: 'cleared' | 'suspect
   const response = await fetch('/api/v1/ledger/'+id+'/review', {method:'PATCH',headers:{'Content-Type':'application/json',...authHeaders()},body:JSON.stringify({status})});
   if (!response.ok) throw new Error('Review failed; refresh the ledger before retrying');
 }
+
+export type SimulationProfile = 'mixed' | 'normal' | 'stress';
+export async function generateTransaction(profile: SimulationProfile): Promise<{id:number;analysis:Analysis}> {
+ const response=await fetch('/api/v1/simulator/generate',{method:'POST',headers:{'Content-Type':'application/json',...authHeaders()},body:JSON.stringify({profile})});
+ if(!response.ok)throw new Error('Simulation request failed. Check your session and server.');
+ return response.json();
+}

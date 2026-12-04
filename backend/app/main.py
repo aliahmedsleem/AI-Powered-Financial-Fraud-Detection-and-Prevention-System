@@ -61,3 +61,6 @@ app.include_router(ledger_router)
 
 from app.routes.auth import router as auth_router
 app.include_router(auth_router)
+
+from app.routes.simulator import router as simulator_router
+app.include_router(simulator_router)
