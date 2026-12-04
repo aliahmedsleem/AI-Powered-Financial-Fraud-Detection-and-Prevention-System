@@ -10,18 +10,27 @@ const currencies = new Intl.NumberFormat('en-US', { style: 'currency', currency:
 const types: TransactionType[] = ['PAYMENT', 'TRANSFER', 'CASH_OUT', 'DEBIT', 'CASH_IN'];
 
 function App() {
+  const [filter, setFilter] = useState('all');
+  const [query, setQuery] = useState('');
+  const [demoLoading, setDemoLoading] = useState(true);
+  const [demoError, setDemoError] = useState('');
   const [rows, setRows] = useState<DemoRow[]>([]);
   const [transaction, setTransaction] = useState<Transaction>(initial);
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => { getDemo().then(setRows).catch((err: Error) => setError(err.message)); }, []);
+  async function refresh() {
+    setDemoLoading(true); setDemoError('');
+    try { setRows(await getDemo()); } catch (err) { setDemoError((err as Error).message); } finally { setDemoLoading(false); }
+  }
+  useEffect(() => { void refresh(); }, []);
+  const visibleRows = rows.filter(row => (filter === 'all' || row.analysis.risk_level === filter) && row.transaction.transaction_type.toLowerCase().includes(query.toLowerCase().trim()));
   const highCount = rows.filter(row => row.analysis.risk_level === 'high').length;
   const mediumCount = rows.filter(row => row.analysis.risk_level === 'medium').length;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setLoading(true); setError('');
+    event.preventDefault(); setLoading(true); setError(''); setAnalysis(null);
     try { setAnalysis(await scoreTransaction(transaction)); }
     catch (err) { setError((err as Error).message); }
     finally { setLoading(false); }
@@ -34,18 +43,19 @@ function App() {
   return <div className="shell">
     <aside className="sidebar">
       <div className="brand"><div className="brand-icon"><ShieldCheck size={23}/></div><div><b>FraudGuard</b><small>RESEARCH PLATFORM</small></div></div>
-      <nav><span className="nav-active"><Activity size={18}/> Overview</span><span><SlidersHorizontal size={18}/> Risk Simulator</span><span><Database size={18}/> Demo Transactions</span></nav>
+      <nav aria-label="Main navigation"><a href="#overview"><Activity size={18}/> Overview</a><a href="#simulator"><SlidersHorizontal size={18}/> Risk Simulator</a><a href="#transactions"><Database size={18}/> Demo Transactions</a></nav>
       <div className="sidebar-foot"><div className="status-dot"/> FOUNDATION PHASE <p>Illustrative rule-based scoring only. No ML models trained.</p></div>
     </aside>
-    <main>
+    <main id="overview"><a className="skip-link" href="#simulator">Skip to simulator</a>
       <header><div><span className="eyebrow">FINANCIAL RISK INTELLIGENCE</span><h1>Transaction Monitoring</h1><p>Understand suspicious patterns with transparent, reviewable signals.</p></div><span className="environment">RESEARCH DEMO</span></header>
-      <section className="stats">
-        <div className="metric"><div className="metric-icon mint"><CircleDollarSign size={20}/></div><span>Sample Transactions</span><strong>{rows.length}</strong><small>Hardcoded synthetic examples</small></div>
-        <div className="metric"><div className="metric-icon amber"><AlertTriangle size={20}/></div><span>High Risk Samples</span><strong>{highCount}</strong><small>Illustrative review recommendation</small></div>
-        <div className="metric"><div className="metric-icon blue"><Activity size={20}/></div><span>Medium Risk Samples</span><strong>{mediumCount}</strong><small>Demonstration risk scores</small></div>
+      <section className="stats" aria-label="Sample statistics" aria-busy={demoLoading}>
+        <div className="metric"><div className="metric-icon mint"><CircleDollarSign size={20}/></div><span>Sample Transactions</span><strong>{demoLoading || demoError ? "—" : rows.length}</strong><small>Hardcoded synthetic examples</small></div>
+        <div className="metric"><div className="metric-icon amber"><AlertTriangle size={20}/></div><span>High Risk Samples</span><strong>{demoLoading || demoError ? "—" : highCount}</strong><small>Illustrative review recommendation</small></div>
+        <div className="metric"><div className="metric-icon blue"><Activity size={20}/></div><span>Medium Risk Samples</span><strong>{demoLoading || demoError ? "—" : mediumCount}</strong><small>Demonstration risk scores</small></div>
         <div className="metric"><div className="metric-icon mint"><CheckCircle2 size={20}/></div><span>Model Status</span><strong className="text-status">Not trained</strong><small>ML pipeline is a future phase</small></div>
       </section>
-      <section className="content-grid">
+      <section className="panel distribution" aria-label="Sample risk distribution"><div className="panel-heading"><div><span className="eyebrow">PORTFOLIO SNAPSHOT</span><h2>Risk distribution</h2></div><button className="secondary-button" onClick={() => void refresh()} disabled={demoLoading}>{demoLoading ? 'Loading…' : 'Refresh samples'}</button></div>{demoError ? <p role="alert">{demoError}</p> : demoLoading ? <p role="status">Loading sample data…</p> : rows.length === 0 ? <p>No samples available.</p> : <div className="distribution-grid">{(['low','medium','high'] as const).map(level => { const count = rows.filter(row => row.analysis.risk_level === level).length; return <div key={level}><div className="distribution-label"><span>{level} risk</span><strong>{count} / {rows.length}</strong></div><div className="track"><div className={level} style={{width: (count / rows.length * 100) + '%'}}/></div></div>; })}</div>}</section>
+      <section className="content-grid" id="simulator">
         <div className="panel"><div className="panel-heading"><div><span className="eyebrow">LIVE TEST AREA</span><h2>Risk Simulator</h2></div><span className="muted-tag">Rule-based demonstration</span></div>
           <form onSubmit={submit} className="form-grid">
             {numberField('Transaction amount (USD)', 'amount', 1000000000)}
@@ -57,13 +67,13 @@ function App() {
             <button type="submit" disabled={loading}>{loading ? 'Analyzing…' : 'Analyze Transaction'}<ArrowUpRight size={17}/></button>
           </form>
         </div>
-        <div className="panel result-panel"><div className="panel-heading"><div><span className="eyebrow">TRANSPARENT OUTPUT</span><h2>Analysis Result</h2></div></div>
+        <div className="panel result-panel" aria-live="polite" aria-busy={loading}><div className="panel-heading"><div><span className="eyebrow">TRANSPARENT OUTPUT</span><h2>Analysis Result</h2></div></div>
           {!analysis ? <div className="empty-state"><ShieldCheck size={48}/><h3>Ready to analyze</h3><p>Submit a synthetic transaction to view its risk score and contributing signals.</p></div> :
           <div className="analysis"><div className="score-wrap"><div className={`score-ring ${analysis.risk_level}`}><strong>{analysis.risk_score}</strong><span>out of 100</span></div><div><span className={`pill ${analysis.risk_level}`}>{analysis.risk_level.toUpperCase()} RISK</span><p>{analysis.recommended_action.replaceAll('_', ' ')}</p></div></div>
             <h3>Contributing Signals</h3><div className="factor-list">{analysis.factors.length ? analysis.factors.map(factor => <div className="factor" key={factor.code}><span>{factor.description}</span><b>+{factor.points}</b></div>) : <p className="muted">No demonstration rules triggered.</p>}</div><p className="disclaimer">This score is not a fraud probability and does not come from a trained AI model.</p></div>}
         </div>
       </section>
-      <section className="panel table-panel"><div className="panel-heading"><div><span className="eyebrow">SYNTHETIC SAMPLE DATA</span><h2>Recent Demonstration Transactions</h2></div><span className="muted-tag">No banking connectivity</span></div><div className="table-scroll"><table><thead><tr><th>Type</th><th>Amount</th><th>Hour</th><th>24h Activity</th><th>Risk Score</th><th>Status</th></tr></thead><tbody>{rows.map((row, index) => <tr key={index}><td><strong>{row.transaction.transaction_type}</strong></td><td>{currencies.format(row.transaction.amount)}</td><td>{String(row.transaction.hour_of_day).padStart(2, '0')}:00</td><td>{row.transaction.previous_transactions_24h} transactions</td><td>{row.analysis.risk_score} / 100</td><td><span className={`pill ${row.analysis.risk_level}`}>{row.analysis.risk_level.toUpperCase()}</span></td></tr>)}</tbody></table></div></section>
+      <section className="panel table-panel" id="transactions"><div className="panel-heading"><div><span className="eyebrow">SYNTHETIC SAMPLE DATA</span><h2>Recent Demonstration Transactions</h2></div><span className="muted-tag">No banking connectivity</span></div><div className="table-tools"><label className="field"><span>Search transaction type</span><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search type…"/></label><label className="field"><span>Risk level</span><select value={filter} onChange={e => setFilter(e.target.value)}><option value="all">All levels</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label></div><div className="table-scroll" tabIndex={0} role="region" aria-label="Sample transactions"><table><thead><tr><th>Type</th><th>Amount</th><th>Hour</th><th>24h Activity</th><th>Risk Score</th><th>Status</th></tr></thead><tbody>{visibleRows.map((row, index) => <tr key={index}><td><strong>{row.transaction.transaction_type}</strong></td><td>{currencies.format(row.transaction.amount)}</td><td>{String(row.transaction.hour_of_day).padStart(2, '0')}:00</td><td>{row.transaction.previous_transactions_24h} transactions</td><td>{row.analysis.risk_score} / 100</td><td><span className={`pill ${row.analysis.risk_level}`}>{row.analysis.risk_level.toUpperCase()}</span></td></tr>)}</tbody></table>{!visibleRows.length && <p className="empty-table" role="status">{demoLoading ? "Loading transactions…" : demoError ? "Unable to load samples." : "No matching transactions."}</p>}</div></section>
       {error && <p className="error" role="alert">{error}. Please ensure the backend server is running.</p>}
       <footer>Financial Fraud Detection & Prevention System · Graduation Research Prototype · No live payment processing</footer>
     </main>
