@@ -1,0 +1,3 @@
+# V3 stacking experiment
+Use the exact same local CSV and V2 artifacts produced from that CSV. Trusted local joblib only. From backend: python -u -m app.ml.train_v3 creditcard ../data/raw/creditcard.csv
+Frozen V2 base estimators fit on first 60%; raw base scores train a standardized logistic meta-model on next 10%; next 10% selects threshold; final 20% evaluates. No test-driven model selection inside script. The reused test is exploratory, not a fresh confirmatory holdout. Scores are not calibrated probabilities. Stack explanation decomposes log odds into base-score contributions; this is not transaction-feature SHAP. V3 is not deployed to live API. PaySim needs its own V2 artifacts before V3.
