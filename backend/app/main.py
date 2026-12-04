@@ -73,3 +73,6 @@ app.include_router(datasets_router)
 
 from app.routes.models import router as models_router
 app.include_router(models_router)
+
+from app.routes.inference import router as inference_router
+app.include_router(inference_router)

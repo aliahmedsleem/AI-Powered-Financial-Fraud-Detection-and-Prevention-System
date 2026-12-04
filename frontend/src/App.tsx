@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Activity, AlertTriangle, ArrowUpRight, CheckCircle2, CircleDollarSign, Database, ShieldCheck, SlidersHorizontal } from 'lucide-react';
 import { getDemo, saveTransaction, type Analysis, type DemoRow, type Transaction, type TransactionType } from './api';
 
+import InferenceLab from './components/InferenceLab';
 import Ledger from './components/Ledger';
 import LiveMonitor from './components/LiveMonitor';
 import AlertCenter from './components/AlertCenter';
@@ -51,8 +52,8 @@ function App() {
   return <div className="shell">
     <aside className="sidebar">
       <div className="brand"><div className="brand-icon"><ShieldCheck size={23}/></div><div><b>FraudGuard</b><small>RESEARCH PLATFORM</small></div></div>
-      <nav aria-label="Main navigation"><a href="#overview"><Activity size={18}/> Overview</a><a href="#simulator"><SlidersHorizontal size={18}/> Risk Simulator</a><a href="#transactions"><Database size={18}/> Demo Transactions</a><a href="#live"><Activity size={18}/> Live Monitoring</a><a href="#alerts"><AlertTriangle size={18}/> Fraud Alerts</a><a href="#models"><Activity size={18}/> Models</a><a href="#datasets"><Database size={18}/> Datasets</a><a href="#ledger"><Database size={18}/> Saved Ledger</a></nav>
-      <div className="sidebar-foot"><div className="status-dot"/> FOUNDATION PHASE <p>Illustrative rule-based scoring only. No ML models trained.</p></div>
+      <nav aria-label="Main navigation"><a href="#overview"><Activity size={18}/> Overview</a><a href="#simulator"><SlidersHorizontal size={18}/> Risk Simulator</a><a href="#transactions"><Database size={18}/> Demo Transactions</a><a href="#live"><Activity size={18}/> Live Monitoring</a><a href="#alerts"><AlertTriangle size={18}/> Fraud Alerts</a><a href="#inference"><Activity size={18}/> ML Inference</a><a href="#models"><Activity size={18}/> Models</a><a href="#datasets"><Database size={18}/> Datasets</a><a href="#ledger"><Database size={18}/> Saved Ledger</a></nav>
+      <div className="sidebar-foot"><div className="status-dot"/> RESEARCH PLATFORM <p>Separate trained ML and illustrative rule-based paths.</p></div>
     </aside>
     <main id="overview"><a className="skip-link" href="#simulator">Skip to simulator</a>
       <header><div><span className="eyebrow">FINANCIAL RISK INTELLIGENCE</span><h1>Transaction Monitoring</h1><p>Understand suspicious patterns with transparent, reviewable signals.</p></div><span className="environment">RESEARCH DEMO</span></header>
@@ -60,7 +61,7 @@ function App() {
         <div className="metric"><div className="metric-icon mint"><CircleDollarSign size={20}/></div><span>Sample Transactions</span><strong>{demoLoading || demoError ? "—" : rows.length}</strong><small>Hardcoded synthetic examples</small></div>
         <div className="metric"><div className="metric-icon amber"><AlertTriangle size={20}/></div><span>High Risk Samples</span><strong>{demoLoading || demoError ? "—" : highCount}</strong><small>Illustrative review recommendation</small></div>
         <div className="metric"><div className="metric-icon blue"><Activity size={20}/></div><span>Medium Risk Samples</span><strong>{demoLoading || demoError ? "—" : mediumCount}</strong><small>Demonstration risk scores</small></div>
-        <div className="metric"><div className="metric-icon mint"><CheckCircle2 size={20}/></div><span>Model Status</span><strong className="text-status">Not trained</strong><small>ML pipeline is a future phase</small></div>
+        <div className="metric"><div className="metric-icon mint"><CheckCircle2 size={20}/></div><span>Model Status</span><strong className="text-status">ML lab</strong><small>Check local artifacts in inference lab</small></div>
       </section>
       <section className="panel distribution" aria-label="Sample risk distribution"><div className="panel-heading"><div><span className="eyebrow">PORTFOLIO SNAPSHOT</span><h2>Risk distribution</h2></div><button className="secondary-button" onClick={() => void refresh()} disabled={demoLoading}>{demoLoading ? 'Loading…' : 'Refresh samples'}</button></div>{demoError ? <p role="alert">{demoError}</p> : demoLoading ? <p role="status">Loading sample data…</p> : rows.length === 0 ? <p>No samples available.</p> : <div className="distribution-grid">{(['low','medium','high'] as const).map(level => { const count = rows.filter(row => row.analysis.risk_level === level).length; return <div key={level}><div className="distribution-label"><span>{level} risk</span><strong>{count} / {rows.length}</strong></div><div className="track"><div className={level} style={{width: (count / rows.length * 100) + '%'}}/></div></div>; })}</div>}</section>
       <section className="content-grid" id="simulator">
@@ -87,6 +88,7 @@ function App() {
       <Ledger revision={revision}/>
       <DatasetManager/>
       <ModelManager/>
+      <InferenceLab/>
       {error && <p className="error" role="alert">{error}. Please ensure the backend server is running.</p>}
       <footer>Financial Fraud Detection & Prevention System · Graduation Research Prototype · No live payment processing</footer>
     </main>

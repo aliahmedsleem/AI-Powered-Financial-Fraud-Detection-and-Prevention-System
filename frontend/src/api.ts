@@ -77,3 +77,6 @@ export async function inspectDataset(name:string):Promise<DatasetAudit> {const r
 
 export interface ModelEntry {dataset:string;model:string;artifact_available:boolean;status:'reported'|'not_ready';metrics:Record<'average_precision'|'precision'|'recall'|'f1'|'threshold',number>|null}
 export async function getModels():Promise<ModelEntry[]> {const r=await fetch('/api/v1/models',{headers:authHeaders()});if(!r.ok)throw new Error('Unable to load model registry');return r.json();}
+
+export interface MLResult {dataset:string;model:string;score:number;threshold:number;suspected_fraud:boolean;model_trained:boolean;score_kind:string}
+export async function predictML(dataset:string,features:Record<string,number>):Promise<MLResult>{const r=await fetch('/api/v1/inference/predict',{method:'POST',headers:{'Content-Type':'application/json',...authHeaders()},body:JSON.stringify({dataset,features})});if(!r.ok)throw new Error(r.status===503?'Trained local model unavailable':r.status===422?'Invalid feature values':'Inference request failed');return r.json();}
