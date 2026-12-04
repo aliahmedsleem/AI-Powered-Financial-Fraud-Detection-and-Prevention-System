@@ -1,0 +1,3 @@
+# Training V2
+Run from backend: python -u -m app.ml.train_v2 creditcard ../data/raw/creditcard.csv --output ../models/artifacts_v2
+V1 remains unchanged. Same temporal train/test boundaries; validation divided into calibration and selection. Isotonic calibration, exact PR threshold search, validation-only ensemble weight search (including single-model candidates), test confusion matrices and sampled PR curves. Test results are descriptive, not used for tuning within the script. Since V1 test results motivated V2, a fresh independent holdout is required for final confirmatory evaluation. Hybrid weights may be zero. No guaranteed improvement. V2 artifacts are not yet connected to the live API or registry. SHAP integration pending.
