@@ -69,3 +69,8 @@ export async function acknowledgeAlert(id:number){
  const r=await fetch('/api/v1/alerts/'+id+'/acknowledge',{method:'PATCH',headers:authHeaders()});
  if(!r.ok)throw new Error('Unable to acknowledge alert');
 }
+
+export interface DatasetEntry {name:string;filename:string;available:boolean}
+export interface DatasetAudit extends DatasetEntry {size_bytes:number|null;rows:number|null;fraud_rows:number|null;sha256:string|null;valid:boolean;error:string|null}
+export async function getDatasets():Promise<DatasetEntry[]> {const r=await fetch('/api/v1/datasets',{headers:authHeaders()});if(!r.ok)throw new Error('Unable to load datasets');return r.json();}
+export async function inspectDataset(name:string):Promise<DatasetAudit> {const r=await fetch('/api/v1/datasets/'+encodeURIComponent(name)+'/inspect',{method:'POST',headers:authHeaders()});if(!r.ok)throw new Error('Dataset inspection failed');return r.json();}

@@ -67,3 +67,6 @@ app.include_router(simulator_router)
 
 from app.routes.alerts import router as alerts_router
 app.include_router(alerts_router)
+
+from app.routes.datasets import router as datasets_router
+app.include_router(datasets_router)

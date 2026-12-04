@@ -5,6 +5,7 @@ import { getDemo, saveTransaction, type Analysis, type DemoRow, type Transaction
 import Ledger from './components/Ledger';
 import LiveMonitor from './components/LiveMonitor';
 import AlertCenter from './components/AlertCenter';
+import DatasetManager from './components/DatasetManager';
 
 const initial: Transaction = {
   amount: 5700, transaction_type: 'TRANSFER', hour_of_day: 2,
@@ -49,7 +50,7 @@ function App() {
   return <div className="shell">
     <aside className="sidebar">
       <div className="brand"><div className="brand-icon"><ShieldCheck size={23}/></div><div><b>FraudGuard</b><small>RESEARCH PLATFORM</small></div></div>
-      <nav aria-label="Main navigation"><a href="#overview"><Activity size={18}/> Overview</a><a href="#simulator"><SlidersHorizontal size={18}/> Risk Simulator</a><a href="#transactions"><Database size={18}/> Demo Transactions</a><a href="#live"><Activity size={18}/> Live Monitoring</a><a href="#alerts"><AlertTriangle size={18}/> Fraud Alerts</a><a href="#ledger"><Database size={18}/> Saved Ledger</a></nav>
+      <nav aria-label="Main navigation"><a href="#overview"><Activity size={18}/> Overview</a><a href="#simulator"><SlidersHorizontal size={18}/> Risk Simulator</a><a href="#transactions"><Database size={18}/> Demo Transactions</a><a href="#live"><Activity size={18}/> Live Monitoring</a><a href="#alerts"><AlertTriangle size={18}/> Fraud Alerts</a><a href="#datasets"><Database size={18}/> Datasets</a><a href="#ledger"><Database size={18}/> Saved Ledger</a></nav>
       <div className="sidebar-foot"><div className="status-dot"/> FOUNDATION PHASE <p>Illustrative rule-based scoring only. No ML models trained.</p></div>
     </aside>
     <main id="overview"><a className="skip-link" href="#simulator">Skip to simulator</a>
@@ -83,6 +84,7 @@ function App() {
       <LiveMonitor onSaved={()=>setRevision(v=>v+1)}/>
       <AlertCenter revision={revision}/>
       <Ledger revision={revision}/>
+      <DatasetManager/>
       {error && <p className="error" role="alert">{error}. Please ensure the backend server is running.</p>}
       <footer>Financial Fraud Detection & Prevention System · Graduation Research Prototype · No live payment processing</footer>
     </main>
