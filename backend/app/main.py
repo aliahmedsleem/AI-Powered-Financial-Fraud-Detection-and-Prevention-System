@@ -5,7 +5,17 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.risk import analyze
 from app.schemas import AnalysisResult, TransactionInput
 
+from contextlib import asynccontextmanager
+from app.routes.ledger import router as ledger_router
+from app.services.transactions import initialize
+
+@asynccontextmanager
+async def lifespan(app):
+    initialize()
+    yield
+
 app = FastAPI(
+    lifespan=lifespan,
     title="AI-Powered Financial Fraud Detection",
     version="0.1.0",
     description="Research prototype. Risk estimates are illustrative rules, not trained ML predictions.",
@@ -46,3 +56,5 @@ def demo_transactions() -> dict[str, object]:
             for data in samples
         ],
     }
+
+app.include_router(ledger_router)

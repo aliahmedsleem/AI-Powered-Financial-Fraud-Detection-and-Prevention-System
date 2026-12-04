@@ -1,0 +1,21 @@
+from app.db import Session, Base, engine
+from app.models import TransactionRecord
+from app.risk import analyze
+from app.schemas import TransactionInput
+
+def initialize():
+    Base.metadata.create_all(engine)
+
+def record(transaction: TransactionInput):
+    result = analyze(transaction)
+    with Session.begin() as session:
+        row = TransactionRecord(amount=transaction.amount, payload=transaction.model_dump(mode="json"), analysis=result.model_dump(mode="json"))
+        session.add(row)
+        session.flush()
+        return {"id": row.id, "analysis": row.analysis}
+
+def recent(limit: int = 100):
+    from sqlalchemy import select
+    with Session() as session:
+        rows = session.scalars(select(TransactionRecord).order_by(TransactionRecord.id.desc()).limit(limit))
+        return [{"id": r.id, "transaction": r.payload, "analysis": r.analysis, "review_status": r.review_status} for r in rows]
