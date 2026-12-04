@@ -58,3 +58,14 @@ export async function generateTransaction(profile: SimulationProfile): Promise<{
  if(!response.ok)throw new Error('Simulation request failed. Check your session and server.');
  return response.json();
 }
+
+export interface FraudAlert {id:number;transaction_id:number;risk_score:number;created_at:string;acknowledged:boolean}
+export async function getAlerts(unread:boolean):Promise<{unread_count:number;items:FraudAlert[]}> {
+ const r=await fetch('/api/v1/alerts?unread='+unread,{headers:authHeaders()});
+ if(!r.ok)throw new Error('Unable to load alerts');
+ return r.json();
+}
+export async function acknowledgeAlert(id:number){
+ const r=await fetch('/api/v1/alerts/'+id+'/acknowledge',{method:'PATCH',headers:authHeaders()});
+ if(!r.ok)throw new Error('Unable to acknowledge alert');
+}

@@ -9,3 +9,11 @@ class TransactionRecord(Base):
     payload: Mapped[dict] = mapped_column(JSON)
     analysis: Mapped[dict] = mapped_column(JSON)
     review_status: Mapped[str] = mapped_column(String(24), default="pending")
+
+class FraudAlert(Base):
+    __tablename__ = "fraud_alerts"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    transaction_id: Mapped[int] = mapped_column(Integer, unique=True, index=True)
+    risk_score: Mapped[float] = mapped_column(Float)
+    created_at: Mapped[str] = mapped_column(String(64))
+    acknowledged: Mapped[bool] = mapped_column(default=False)

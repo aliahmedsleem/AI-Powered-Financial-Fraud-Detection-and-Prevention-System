@@ -64,3 +64,6 @@ app.include_router(auth_router)
 
 from app.routes.simulator import router as simulator_router
 app.include_router(simulator_router)
+
+from app.routes.alerts import router as alerts_router
+app.include_router(alerts_router)

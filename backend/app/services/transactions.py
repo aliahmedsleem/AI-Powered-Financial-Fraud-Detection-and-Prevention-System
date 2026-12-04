@@ -1,5 +1,5 @@
 from app.db import Session, Base, engine
-from app.models import TransactionRecord
+from app.models import TransactionRecord, FraudAlert
 from app.risk import analyze
 from app.schemas import TransactionInput
 
@@ -12,6 +12,8 @@ def record(transaction: TransactionInput):
         row = TransactionRecord(amount=transaction.amount, payload=transaction.model_dump(mode="json"), analysis=result.model_dump(mode="json"))
         session.add(row)
         session.flush()
+        if result.risk_level == "high":
+            session.add(FraudAlert(transaction_id=row.id, risk_score=result.risk_score, created_at=str(result.generated_at)))
         return {"id": row.id, "analysis": row.analysis}
 
 def recent(limit: int = 100):
