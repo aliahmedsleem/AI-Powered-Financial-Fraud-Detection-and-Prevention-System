@@ -31,3 +31,19 @@ export async function scoreTransaction(transaction: Transaction): Promise<Analys
   if (!response.ok) throw new Error('Transaction analysis failed');
   return response.json();
 }
+
+export interface LedgerRow extends DemoRow { id: number; review_status: 'pending' | 'cleared' | 'suspected_fraud'; }
+export async function getLedger(): Promise<LedgerRow[]> {
+  const response = await fetch('/api/v1/ledger');
+  if (!response.ok) throw new Error('Unable to load saved transactions');
+  return response.json();
+}
+export async function saveTransaction(transaction: Transaction): Promise<{id: number; analysis: Analysis}> {
+  const response = await fetch('/api/v1/ledger', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(transaction)});
+  if (!response.ok) throw new Error('Unable to save transaction');
+  return response.json();
+}
+export async function reviewTransaction(id: number, status: 'cleared' | 'suspected_fraud') {
+  const response = await fetch('/api/v1/ledger/'+id+'/review', {method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status})});
+  if (!response.ok) throw new Error('Review failed; refresh the ledger before retrying');
+}
