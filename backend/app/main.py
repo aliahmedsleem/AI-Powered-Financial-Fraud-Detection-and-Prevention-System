@@ -26,7 +26,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
     allow_methods=["GET", "POST", "PATCH"],
-    allow_headers=["Content-Type"],
+    allow_headers=["Content-Type", "Authorization"],
 )
 
 
@@ -58,3 +58,6 @@ def demo_transactions() -> dict[str, object]:
     }
 
 app.include_router(ledger_router)
+
+from app.routes.auth import router as auth_router
+app.include_router(auth_router)

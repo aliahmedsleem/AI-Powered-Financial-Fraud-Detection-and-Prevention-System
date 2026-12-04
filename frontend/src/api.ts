@@ -32,18 +32,22 @@ export async function scoreTransaction(transaction: Transaction): Promise<Analys
   return response.json();
 }
 
+let accessToken = '';
+export function setAccessToken(token: string) { accessToken = token; }
+function authHeaders() { return {Authorization: 'Bearer '+accessToken}; }
+export async function login(username:string,password:string):Promise<string> { const r=await fetch('/api/v1/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password})}); if(!r.ok) throw new Error(r.status===503?'Server authentication is not configured':'Sign-in failed'); return (await r.json()).access_token; }
 export interface LedgerRow extends DemoRow { id: number; review_status: 'pending' | 'cleared' | 'suspected_fraud'; }
 export async function getLedger(): Promise<LedgerRow[]> {
-  const response = await fetch('/api/v1/ledger');
+  const response = await fetch('/api/v1/ledger',{headers:authHeaders()});
   if (!response.ok) throw new Error('Unable to load saved transactions');
   return response.json();
 }
 export async function saveTransaction(transaction: Transaction): Promise<{id: number; analysis: Analysis}> {
-  const response = await fetch('/api/v1/ledger', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(transaction)});
+  const response = await fetch('/api/v1/ledger', {method:'POST', headers:{'Content-Type':'application/json',...authHeaders()}, body:JSON.stringify(transaction)});
   if (!response.ok) throw new Error('Unable to save transaction');
   return response.json();
 }
 export async function reviewTransaction(id: number, status: 'cleared' | 'suspected_fraud') {
-  const response = await fetch('/api/v1/ledger/'+id+'/review', {method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status})});
+  const response = await fetch('/api/v1/ledger/'+id+'/review', {method:'PATCH',headers:{'Content-Type':'application/json',...authHeaders()},body:JSON.stringify({status})});
   if (!response.ok) throw new Error('Review failed; refresh the ledger before retrying');
 }

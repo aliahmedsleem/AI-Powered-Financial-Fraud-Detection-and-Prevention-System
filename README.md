@@ -50,3 +50,6 @@ This foundation is not connected to any bank and does not authorize, deny, or bl
 
 ## Evaluation integrity
 Training and test results will only be reported after experiments on versioned datasets and held-out test sets. Accuracy or fraud-prevention claims are not appropriate for this initial phase.
+
+## Local analyst authentication
+After installing backend dependencies, run `python scripts/setup_auth.py` from backend. Save the three generated settings in backend/.env (ignored by git), and start uvicorn with `--env-file .env`. Sign in with the configured username and chosen password. Tokens are held in browser memory and expire after one hour; sign in again after expiry. This is a single analyst research account, not multi-user RBAC. Do not expose publicly without TLS, rate limiting, and deployment security review.

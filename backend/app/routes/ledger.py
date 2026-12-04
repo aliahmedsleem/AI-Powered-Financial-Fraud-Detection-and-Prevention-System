@@ -1,8 +1,10 @@
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Query, Depends
 from app.schemas import TransactionInput
 from app.services.transactions import record, recent
 
-router = APIRouter(prefix="/api/v1/ledger", tags=["ledger"])
+from app.auth import require_analyst
+
+router = APIRouter(prefix="/api/v1/ledger", tags=["ledger"], dependencies=[Depends(require_analyst)])
 
 @router.post("")
 def create(transaction: TransactionInput):
