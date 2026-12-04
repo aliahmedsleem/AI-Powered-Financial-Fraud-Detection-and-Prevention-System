@@ -74,3 +74,6 @@ export interface DatasetEntry {name:string;filename:string;available:boolean}
 export interface DatasetAudit extends DatasetEntry {size_bytes:number|null;rows:number|null;fraud_rows:number|null;sha256:string|null;valid:boolean;error:string|null}
 export async function getDatasets():Promise<DatasetEntry[]> {const r=await fetch('/api/v1/datasets',{headers:authHeaders()});if(!r.ok)throw new Error('Unable to load datasets');return r.json();}
 export async function inspectDataset(name:string):Promise<DatasetAudit> {const r=await fetch('/api/v1/datasets/'+encodeURIComponent(name)+'/inspect',{method:'POST',headers:authHeaders()});if(!r.ok)throw new Error('Dataset inspection failed');return r.json();}
+
+export interface ModelEntry {dataset:string;model:string;artifact_available:boolean;status:'reported'|'not_ready';metrics:Record<'average_precision'|'precision'|'recall'|'f1'|'threshold',number>|null}
+export async function getModels():Promise<ModelEntry[]> {const r=await fetch('/api/v1/models',{headers:authHeaders()});if(!r.ok)throw new Error('Unable to load model registry');return r.json();}

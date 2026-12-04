@@ -70,3 +70,6 @@ app.include_router(alerts_router)
 
 from app.routes.datasets import router as datasets_router
 app.include_router(datasets_router)
+
+from app.routes.models import router as models_router
+app.include_router(models_router)

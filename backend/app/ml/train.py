@@ -1,6 +1,9 @@
 """Offline benchmark training; separate artifacts for each dataset."""
 import argparse
 import json
+import os
+import tempfile
+import time
 from pathlib import Path
 import joblib
 from sklearn.ensemble import RandomForestClassifier, IsolationForest
@@ -24,9 +27,13 @@ def train(path, dataset, output):
     output = Path(output) / dataset
     output.mkdir(parents=True, exist_ok=True)
     report = {}
+    # Invalidate old report before replacing artifacts to avoid stale metrics.
+    (output / 'metrics.json').unlink(missing_ok=True)
     for name, model in models.items():
         anomaly = name == "isolation_forest"
+        started = time.perf_counter()
         model.fit(xt[yt == 0]) if anomaly else model.fit(xt, yt)
+        fit_seconds = time.perf_counter() - started
         score = lambda x: -model.decision_function(x) if anomaly else model.predict_proba(x)[:, 1]
         validation = score(xv)
         import numpy as np
@@ -34,9 +41,17 @@ def train(path, dataset, output):
         threshold = float(max(thresholds, key=lambda t: f1_score(yv, validation >= t, zero_division=0)))
         test = score(xs)
         pred = test >= threshold
-        report[name] = {"average_precision": float(average_precision_score(ys, test)), "precision": float(precision_score(ys, pred, zero_division=0)), "recall": float(recall_score(ys, pred, zero_division=0)), "f1": float(f1_score(ys, pred, zero_division=0)), "threshold": threshold}
-        joblib.dump({"model": model, "features": list(X.columns), "threshold": threshold}, output / (name + ".joblib"))
-    (output / "metrics.json").write_text(json.dumps(report, indent=2))
+        report[name] = {"fit_seconds": fit_seconds, "train_rows": len(xt), "validation_rows": len(xv), "test_rows": len(xs), "average_precision": float(average_precision_score(ys, test)), "precision": float(precision_score(ys, pred, zero_division=0)), "recall": float(recall_score(ys, pred, zero_division=0)), "f1": float(f1_score(ys, pred, zero_division=0)), "threshold": threshold}
+        with tempfile.NamedTemporaryFile(dir=output, delete=False) as tmp:
+            temporary = Path(tmp.name)
+        try:
+            joblib.dump({"model": model, "features": list(X.columns), "threshold": threshold}, temporary)
+            os.replace(temporary, output / (name + ".joblib"))
+        finally:
+            temporary.unlink(missing_ok=True)
+    temporary_report = output / "metrics.json.tmp"
+    temporary_report.write_text(json.dumps(report, indent=2))
+    os.replace(temporary_report, output / "metrics.json")
     return report
 
 if __name__ == "__main__":
