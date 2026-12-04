@@ -83,3 +83,6 @@ export async function predictML(dataset:string,features:Record<string,number>):P
 
 export interface ExplainedResult extends MLResult {explanation:{method:string;output:string;baseline:number;raw_score:number;reconstructed_score:number;features:{name:string;value:number;contribution:number}[]}}
 export async function explainML(dataset:string,features:Record<string,number>):Promise<ExplainedResult>{const r=await fetch('/api/v1/inference/explain',{method:'POST',headers:{'Content-Type':'application/json',...authHeaders()},body:JSON.stringify({dataset,features})});if(!r.ok)throw new Error(r.status===503?'Local model or SHAP unavailable':r.status===422?'Invalid explanation input':'Explanation request failed');return r.json();}
+
+export interface MLRow {id:number;features:Record<string,number>;prediction:MLResult;created_at:string;review_status:string}
+export async function mlMonitorRequest(path:string,method='GET',body?:object){const r=await fetch('/api/v1/ml-monitor'+path,{method,headers:{...authHeaders(),'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});if(!r.ok)throw new Error(r.status===503?'Trained model unavailable':r.status===409?'Already reviewed; refresh':'AI monitoring request failed');return r.json();}

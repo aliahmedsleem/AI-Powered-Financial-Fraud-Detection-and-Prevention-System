@@ -17,3 +17,12 @@ class FraudAlert(Base):
     risk_score: Mapped[float] = mapped_column(Float)
     created_at: Mapped[str] = mapped_column(String(64))
     acknowledged: Mapped[bool] = mapped_column(default=False)
+
+class MLTransaction(Base):
+    __tablename__ = "ml_transactions"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    features: Mapped[dict] = mapped_column(JSON)
+    prediction: Mapped[dict] = mapped_column(JSON)
+    created_at: Mapped[str] = mapped_column(String(64))
+    suspected: Mapped[bool] = mapped_column(index=True)
+    review_status: Mapped[str] = mapped_column(String(24), default="pending")

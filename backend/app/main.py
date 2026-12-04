@@ -76,3 +76,6 @@ app.include_router(models_router)
 
 from app.routes.inference import router as inference_router
 app.include_router(inference_router)
+
+from app.routes.ml_monitor import router as ml_monitor_router
+app.include_router(ml_monitor_router)

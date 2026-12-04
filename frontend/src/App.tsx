@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Activity, AlertTriangle, ArrowUpRight, CheckCircle2, CircleDollarSign, Database, ShieldCheck, SlidersHorizontal } from 'lucide-react';
 import { getDemo, saveTransaction, type Analysis, type DemoRow, type Transaction, type TransactionType } from './api';
 
+import MLMonitor from './components/MLMonitor';
 import InferenceLab from './components/InferenceLab';
 import Ledger from './components/Ledger';
 import LiveMonitor from './components/LiveMonitor';
@@ -52,7 +53,7 @@ function App() {
   return <div className="shell">
     <aside className="sidebar">
       <div className="brand"><div className="brand-icon"><ShieldCheck size={23}/></div><div><b>FraudGuard</b><small>RESEARCH PLATFORM</small></div></div>
-      <nav aria-label="Main navigation"><a href="#overview"><Activity size={18}/> Overview</a><a href="#simulator"><SlidersHorizontal size={18}/> Risk Simulator</a><a href="#transactions"><Database size={18}/> Demo Transactions</a><a href="#live"><Activity size={18}/> Live Monitoring</a><a href="#alerts"><AlertTriangle size={18}/> Fraud Alerts</a><a href="#inference"><Activity size={18}/> ML Inference</a><a href="#models"><Activity size={18}/> Models</a><a href="#datasets"><Database size={18}/> Datasets</a><a href="#ledger"><Database size={18}/> Saved Ledger</a></nav>
+      <nav aria-label="Main navigation"><a href="#overview"><Activity size={18}/> Overview</a><a href="#simulator"><SlidersHorizontal size={18}/> Risk Simulator</a><a href="#transactions"><Database size={18}/> Demo Transactions</a><a href="#ml-monitor"><Activity size={18}/> AI Monitoring</a><a href="#live"><Activity size={18}/> Live Monitoring</a><a href="#alerts"><AlertTriangle size={18}/> Fraud Alerts</a><a href="#inference"><Activity size={18}/> ML Inference</a><a href="#models"><Activity size={18}/> Models</a><a href="#datasets"><Database size={18}/> Datasets</a><a href="#ledger"><Database size={18}/> Saved Ledger</a></nav>
       <div className="sidebar-foot"><div className="status-dot"/> RESEARCH PLATFORM <p>Separate trained ML and illustrative rule-based paths.</p></div>
     </aside>
     <main id="overview"><a className="skip-link" href="#simulator">Skip to simulator</a>
@@ -83,6 +84,7 @@ function App() {
         </div>
       </section>
       <section className="panel table-panel" id="transactions"><div className="panel-heading"><div><span className="eyebrow">SYNTHETIC SAMPLE DATA</span><h2>Recent Demonstration Transactions</h2></div><span className="muted-tag">No banking connectivity</span></div><div className="table-tools"><label className="field"><span>Search transaction type</span><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search type…"/></label><label className="field"><span>Risk level</span><select value={filter} onChange={e => setFilter(e.target.value)}><option value="all">All levels</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label></div><div className="table-scroll" tabIndex={0} role="region" aria-label="Sample transactions"><table><thead><tr><th>Type</th><th>Amount</th><th>Hour</th><th>24h Activity</th><th>Risk Score</th><th>Status</th></tr></thead><tbody>{visibleRows.map((row, index) => <tr key={index}><td><strong>{row.transaction.transaction_type}</strong></td><td>{currencies.format(row.transaction.amount)}</td><td>{String(row.transaction.hour_of_day).padStart(2, '0')}:00</td><td>{row.transaction.previous_transactions_24h} transactions</td><td>{row.analysis.risk_score} / 100</td><td><span className={`pill ${row.analysis.risk_level}`}>{row.analysis.risk_level.toUpperCase()}</span></td></tr>)}</tbody></table>{!visibleRows.length && <p className="empty-table" role="status">{demoLoading ? "Loading transactions…" : demoError ? "Unable to load samples." : "No matching transactions."}</p>}</div></section>
+      <MLMonitor/>
       <LiveMonitor onSaved={()=>setRevision(v=>v+1)}/>
       <AlertCenter revision={revision}/>
       <Ledger revision={revision}/>
